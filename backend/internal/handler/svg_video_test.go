@@ -1,6 +1,7 @@
 package handler
 
 import (
+	"fmt"
 	"strings"
 	"testing"
 
@@ -22,6 +23,18 @@ func TestSVGVideoGeneration(t *testing.T) {
 		`{"model":"chat","messages":[]}`,
 	} {
 		_, err := svgVideoChatBody([]byte(bad))
+		require.Error(t, err)
+	}
+}
+
+func TestSVGVideoDuration(t *testing.T) {
+	for _, seconds := range []string{"1", "4", "6", "10", "23", "60"} {
+		body, err := svgVideoChatBody([]byte(fmt.Sprintf(`{"model":"chat","prompt":"Animate","seconds":%s}`, seconds)))
+		require.NoError(t, err)
+		require.Contains(t, gjson.GetBytes(body, "messages.0.content").String(), "Total duration: "+seconds+" seconds.")
+	}
+	for _, seconds := range []string{"0", "-1", "61", "3.5", "null"} {
+		_, err := svgVideoChatBody([]byte(fmt.Sprintf(`{"model":"chat","prompt":"Animate","seconds":%s}`, seconds)))
 		require.Error(t, err)
 	}
 }

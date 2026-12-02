@@ -40,12 +40,21 @@
               accept="audio/*,.mp3,.m4a,.wav,.ogg,.aac,.flac" :detail="t('svgVideo.audioHint')" :filename="audioTrack?.name"
               @select="selectAudio" @remove="removeAudio" />
             <p v-if="audioError" role="alert" class="text-sm text-red-600 dark:text-red-400">{{ audioError }}</p>
-            <label class="block">
-              <span class="input-label">{{ t('svgVideo.duration') }}</span>
-              <select v-model.number="seconds" class="input">
-                <option v-for="n in [4, 6, 10]" :key="n" :value="n">{{ t('svgVideo.seconds', { n }) }}</option>
-              </select>
-            </label>
+            <div>
+              <label for="svg-duration" class="input-label">{{ t('svgVideo.duration') }}</label>
+              <div class="flex flex-wrap items-center gap-2">
+                <input id="svg-duration" v-model.number="seconds" type="number" min="1" :max="maxSeconds" step="1"
+                  required class="input w-24" aria-describedby="svg-duration-hint" :aria-invalid="!validDuration" />
+                <button v-for="n in [4, 6, 10]" :key="n" type="button" :aria-pressed="seconds === n"
+                  class="rounded-lg border px-3 py-2 text-sm focus-visible:outline-primary-500"
+                  :class="seconds === n ? 'border-primary-500 text-primary-700 dark:text-primary-300' : 'border-gray-200 dark:border-dark-600'"
+                  @click="seconds = n">{{ t('svgVideo.seconds', { n }) }}</button>
+              </div>
+              <p id="svg-duration-hint" class="mt-1 text-xs"
+                :class="validDuration ? 'text-gray-500 dark:text-gray-400' : 'text-red-600 dark:text-red-400'">
+                {{ t('svgVideo.durationHint', { max: maxSeconds }) }}
+              </p>
+            </div>
             <div class="flex items-center justify-between border-t pt-4 dark:border-dark-700">
               <h2 class="font-semibold">{{ t('imagePlayground.settings') }}</h2>
               <button type="button" class="btn btn-secondary py-1 text-xs" :disabled="loading" @click="loadKeys">
@@ -143,7 +152,10 @@ const imageName = ref('')
 const imageError = ref('')
 const readingImage = ref(false)
 let selection = 0
-const seconds = ref(6)
+const maxSeconds = 60
+const seconds = ref<number | ''>(6)
+const validDuration = computed(() => typeof seconds.value === 'number' && Number.isInteger(seconds.value) &&
+  seconds.value >= 1 && seconds.value <= maxSeconds)
 const keys = shallowRef<ApiKey[]>([])
 const groupFilter = ref('all')
 const groupChoices = computed(() => new Map(keys.value.map(key => [
@@ -165,7 +177,7 @@ const settingsError = ref('')
 const generationError = ref('')
 const exportError = ref('')
 const busy = computed(() => generating.value || exporting.value)
-const ready = computed(() => !busy.value && !checkingAudio.value && !loading.value && !loadingModels.value &&
+const ready = computed(() => validDuration.value && !busy.value && !checkingAudio.value && !loading.value && !loadingModels.value &&
   (mode.value === 'text' ? !!prompt.value.trim() : !!referenceImage.value && !readingImage.value) &&
   !!selectedKey.value && !!model.value && models.value.includes(model.value))
 
@@ -310,17 +322,18 @@ function clearDownload() {
 }
 
 async function generate() {
-  if (!ready.value || !selectedKey.value) return
+  const duration = seconds.value
+  if (!ready.value || !selectedKey.value || typeof duration !== 'number') return
   generating.value = true
   generationError.value = ''
   const reference = mode.value === 'reference' && referenceImage.value
     ? { use: imageUse.value, image: referenceImage.value } : undefined
   const description = prompt.value.trim() || t(imageUse.value === 'embed' ? 'svgVideo.embedPrompt' : 'svgVideo.guidePrompt')
   try {
-    const next = await generateFilm(selectedKey.value.key, model.value, description, seconds.value, lifetime.signal, reference)
+    const next = await generateFilm(selectedKey.value.key, model.value, description, duration, lifetime.signal, reference)
     if (lifetime.signal.aborted) return
     film.value = next
-    filmSeconds.value = seconds.value
+    filmSeconds.value = duration
     caption.value = description
     isDemo.value = false
   } catch (error) {

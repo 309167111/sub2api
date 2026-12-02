@@ -45,9 +45,11 @@ func svgVideoChatBody(body []byte) ([]byte, error) {
 	if err := d.Decode(&input); err != nil || d.Decode(new(any)) != io.EOF {
 		return nil, errors.New("invalid SVG video request")
 	}
-	if strings.TrimSpace(input.Model) == "" || strings.TrimSpace(input.Prompt) == "" || utf8.RuneCountInString(input.Prompt) > 4000 ||
-		(input.Seconds != 4 && input.Seconds != 6 && input.Seconds != 10) {
-		return nil, errors.New("expected a model, a video description and a duration of 4, 6 or 10 seconds")
+	if input.Seconds < 1 || input.Seconds > 60 {
+		return nil, errors.New("video duration must be a whole number from 1 to 60 seconds")
+	}
+	if strings.TrimSpace(input.Model) == "" || strings.TrimSpace(input.Prompt) == "" || utf8.RuneCountInString(input.Prompt) > 4000 {
+		return nil, errors.New("expected a model and a video description of up to 4000 characters")
 	}
 	instructions := fmt.Sprintf("%s\nTotal duration: %d seconds.", svgVideoDirections, input.Seconds)
 	var content any = input.Prompt

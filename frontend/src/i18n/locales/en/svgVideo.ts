@@ -9,6 +9,7 @@ export default {
   embedPrompt: 'Show the uploaded image in the video at its original aspect ratio and gently zoom in.',
   prompt: 'Video description', placeholder: 'A paper plane glides over a green valley toward the setting sun.',
   duration: 'Duration', seconds: '{n} seconds', model: 'Text model', run: 'Generate video', generating: 'Generating animation…',
+  durationHint: 'Enter a whole number from 1 to {max} seconds.',
   demo: 'Example preview', result: 'Video preview', export: 'Export MP4', exporting: 'Exporting {percent}%', download: 'Download MP4',
   noKeys: 'An active API key with access to a chat model is required.', manageKeys: 'Manage API keys',
   noModels: 'No text models are available for this key.', invalid: 'The model returned invalid animation data. Generate again or choose another model.',

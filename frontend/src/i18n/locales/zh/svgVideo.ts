@@ -9,6 +9,7 @@ export default {
   embedPrompt: '让上传的参考图出现在视频中，保留画面比例，并加入轻微的推近动效。',
   prompt: '视频描述', placeholder: '例如，一架纸飞机越过青绿色的山谷，向落日飞去。',
   duration: '时长', seconds: '{n} 秒', model: '文本模型', run: '生成视频', generating: '正在生成动画…',
+  durationHint: '可输入 1 至 {max} 之间的整数，单位为秒。',
   demo: '示例预览', result: '视频预览', export: '导出 MP4', exporting: '正在导出 {percent}%', download: '下载 MP4',
   noKeys: '需要一个可调用聊天模型的有效 API Key。', manageKeys: '管理 API Key',
   noModels: '当前密钥没有可用的文本模型。', invalid: '模型返回的动画数据格式有误，请重新生成或切换模型。',
