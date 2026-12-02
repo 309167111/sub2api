@@ -110,6 +110,14 @@ export default defineConfig(({ mode }) => {
          */
         manualChunks(id: string) {
           if (id.includes('node_modules')) {
+            // Load the encoder only on export and the player only on its route.
+            if (/\/mediabunny\//.test(id)) return 'svg-video-media'
+            if (/\/(?:@remotion\/web-renderer|@mediabunny\/[^/]+)\//.test(id)) {
+              return 'svg-video-export'
+            }
+            if (/\/(?:@remotion\/[^/]+|remotion)\//.test(id)) {
+              return 'svg-video-player'
+            }
             // Vue 核心库
             if (
               id.includes('/vue/') ||

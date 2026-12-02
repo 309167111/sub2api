@@ -1,4 +1,4 @@
-import { buildGatewayUrl } from './url'
+import { GatewayError, gatewayRequest as request } from './playgroundGateway'
 
 interface ImageResult {
   data?: Array<{ url?: string; b64_json?: string }>
@@ -11,31 +11,6 @@ interface ImageTask {
   result?: ImageResult
   image_url?: string
   error?: { message?: string }
-}
-
-class GatewayError extends Error {
-  constructor(readonly status: number, message: string) {
-    super(message)
-  }
-}
-
-async function request<T>(path: string, key: string, signal: AbortSignal, body?: FormData | object): Promise<T> {
-  const headers = new Headers({ Authorization: `Bearer ${key}` })
-  if (body && !(body instanceof FormData)) headers.set('Content-Type', 'application/json')
-  const response = await fetch(buildGatewayUrl(path), {
-    method: body ? 'POST' : 'GET',
-    headers,
-    body: body instanceof FormData ? body : body ? JSON.stringify(body) : undefined,
-    credentials: 'omit',
-    redirect: 'error',
-    cache: 'no-store',
-    signal
-  })
-  const payload = await response.json().catch(() => null)
-  if (!response.ok || !payload || (payload.error && !payload.status)) {
-    throw new GatewayError(response.status, payload?.error?.message || payload?.message || '')
-  }
-  return payload
 }
 
 export async function listImageModels(key: string, signal: AbortSignal): Promise<string[]> {

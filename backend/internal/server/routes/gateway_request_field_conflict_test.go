@@ -67,6 +67,7 @@ func TestGatewayRoutesRejectConflictingFieldsCoversGatewayRoutes(t *testing.T) {
 		{"/v1/messages", `{` + duplicate + `}`},
 		{"/v1/messages/count_tokens", `{` + duplicate + `}`},
 		{"/v1/chat/completions", `{` + duplicate + `}`},
+		{"/v1/svg-video/chat/completions", `{"model":"gpt-5.4-nano","prompt":"animate","seconds":4,"model":"gpt-5.4"}`},
 		{"/v1/embeddings", `{` + duplicate + `}`},
 		{"/v1/images/generations", `{` + duplicate + `}`},
 		{"/v1/videos/generations", `{` + duplicate + `}`},

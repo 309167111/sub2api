@@ -1,0 +1,20 @@
+export default {
+  title: 'SVG Video', description: 'Create an animation from text or a reference image, preview it, and export an MP4.',
+  textMode: 'Text to video', referenceMode: 'Reference image edit', referenceImage: 'Reference image', imageUse: 'Use image as',
+  guide: 'Visual guide for a new animation', embed: 'An image in the video', visionModel: 'Model (image input required)',
+  referenceHint: 'One PNG, JPEG, or WebP up to 12 MB. The longest edge is limited to 1600 px. Generation sends the image to the selected model.',
+  invalidImage: 'Could not read the image. Choose a PNG, JPEG, or WebP up to 12 MB.',
+  editPrompt: 'Motion or editing instructions (optional)', editPlaceholder: 'Move the subject from left to right, then slowly zoom out.',
+  guidePrompt: 'Create a vector animation based on the subject, colors, and composition of the reference image.',
+  embedPrompt: 'Show the uploaded image in the video at its original aspect ratio and gently zoom in.',
+  prompt: 'Video description', placeholder: 'A paper plane glides over a green valley toward the setting sun.',
+  duration: 'Duration', seconds: '{n} seconds', model: 'Text model', run: 'Generate video', generating: 'Generating animation…',
+  demo: 'Example preview', result: 'Video preview', export: 'Export MP4', exporting: 'Exporting {percent}%', download: 'Download MP4',
+  noKeys: 'An active API key with access to a chat model is required.', manageKeys: 'Manage API keys',
+  noModels: 'No text models are available for this key.', invalid: 'The model returned invalid animation data. Generate again or choose another model.',
+  unsupported: 'This browser cannot encode MP4. You can still play the animation here, or export in a browser with H.264 encoding.',
+  audio: 'Soundtrack (optional)', chooseAudio: 'Choose an audio file', audioHint: 'One track, played from the start until the audio or video ends.',
+  invalidAudio: 'Could not read this audio file. Choose a playable audio file.', chooseImage: 'Choose a reference image',
+  replace: 'Replace', removeFile: 'Remove {name}', group: 'API group', allGroups: 'All groups', ungrouped: 'Ungrouped',
+  exportFailed: 'Video export failed. Please try again.', billing: 'Generation uses the billing rules for the selected API key. Adding audio, previewing, and exporting run locally.'
+}

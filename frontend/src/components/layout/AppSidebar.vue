@@ -317,6 +317,8 @@ const BatchImageIcon = {
     )
 }
 
+const VideoIcon = { render: () => h(Icon, { name: 'play' }) }
+
 const ChartIcon = {
   render: () =>
     h(
@@ -730,6 +732,7 @@ function buildSelfNavItems(withDashboard: boolean): NavItem[] {
   items.push(
     { path: '/keys', label: t('nav.apiKeys'), icon: KeyIcon },
     { path: '/image-playground', label: t('imagePlayground.title'), icon: BatchImageIcon },
+    { path: '/svg-video', label: t('svgVideo.title'), icon: VideoIcon },
     { path: '/batch-image', label: t('nav.batchImage'), icon: BatchImageIcon, hideInSimpleMode: true, featureFlag: flagBatchImageAccess },
     { path: '/usage', label: t('nav.usage'), icon: ChartIcon, hideInSimpleMode: true },
     { path: '/available-channels', label: t('nav.availableChannels'), icon: ChannelIcon, hideInSimpleMode: true, featureFlag: flagAvailableChannels },
@@ -853,6 +856,7 @@ const adminNavItems = computed((): NavItem[] => {
     const filtered = visible.filter(item => !item.hideInSimpleMode)
     filtered.push({ path: '/keys', label: t('nav.apiKeys'), icon: KeyIcon })
     filtered.push({ path: '/image-playground', label: t('imagePlayground.title'), icon: BatchImageIcon })
+    filtered.push({ path: '/svg-video', label: t('svgVideo.title'), icon: VideoIcon })
     if (flagMCP()) filtered.push({ path: '/settings/mcp', label: t('mcp.title'), icon: MCPIcon })
     filtered.push({ path: '/admin/settings', label: t('nav.settings'), icon: CogIcon })
     for (const cm of customMenuItemsForAdmin.value) {

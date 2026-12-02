@@ -227,6 +227,17 @@ const routes: RouteRecordRaw[] = [
     }
   },
   {
+    path: '/svg-video',
+    name: 'SvgVideo',
+    component: () => import('@/views/user/SvgVideoView.vue'),
+    meta: {
+      requiresAuth: true,
+      title: 'SVG Video',
+      titleKey: 'svgVideo.title',
+      descriptionKey: 'svgVideo.description'
+    }
+  },
+  {
     path: '/batch-image',
     name: 'BatchImageGuide',
     alias: '/docs/batch-image',
