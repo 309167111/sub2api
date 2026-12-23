@@ -1509,6 +1509,36 @@ func TestAPIKeyAuthRejectsExhaustedBalance(t *testing.T) {
 	requireAPIKeyAuthError(t, w, "INSUFFICIENT_BALANCE", "Insufficient account balance")
 }
 
+func TestAPIKeyAuthSVGVideoPollingWithExhaustedBalance(t *testing.T) {
+	gin.SetMode(gin.TestMode)
+	repo := &stubApiKeyRepo{getByKey: func(_ context.Context, key string) (*service.APIKey, error) {
+		user := &service.User{ID: 10, Role: service.RoleUser, Status: service.StatusActive, Balance: 0}
+		return &service.APIKey{ID: 104, UserID: user.ID, Key: key, Status: service.StatusActive, User: user}, nil
+	}}
+	cfg := &config.Config{RunMode: config.RunModeStandard}
+	router := newAuthTestRouter(service.NewAPIKeyService(repo, nil, nil, nil, nil, nil, cfg), nil, cfg)
+	ok := func(c *gin.Context) { c.Status(http.StatusOK) }
+	router.GET("/v1/svg-video/tasks/:task_id", ok)
+	router.POST("/v1/svg-video/chat/completions/async", ok)
+
+	for _, tc := range []struct {
+		method, path, key string
+		want              int
+	}{
+		{http.MethodGet, "/v1/svg-video/tasks/svgtask_123", "svg-key", http.StatusOK},
+		{http.MethodGet, "/v1/svg-video/tasks/svgtask_123", "", http.StatusUnauthorized},
+		{http.MethodPost, "/v1/svg-video/chat/completions/async", "svg-key", http.StatusForbidden},
+	} {
+		req := httptest.NewRequest(tc.method, tc.path, nil)
+		if tc.key != "" {
+			req.Header.Set("x-api-key", tc.key)
+		}
+		w := httptest.NewRecorder()
+		router.ServeHTTP(w, req)
+		require.Equal(t, tc.want, w.Code, "%s %s: %s", tc.method, tc.path, w.Body.String())
+	}
+}
+
 func TestAPIKeyAuthOpenAIQuotaErrorFormat(t *testing.T) {
 	gin.SetMode(gin.TestMode)
 
