@@ -31,6 +31,7 @@ func backendModeAllowsAuthPath(path string) bool {
 	path = strings.ToLower(strings.TrimSpace(path))
 	for _, suffix := range []string{
 		"/auth/login",
+		"/auth/login/captcha",
 		"/auth/login/2fa",
 		"/auth/passkey/login/begin",
 		"/auth/passkey/login/finish",

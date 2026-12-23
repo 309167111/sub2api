@@ -117,6 +117,8 @@ export interface AdminUser extends User {
 export interface LoginRequest {
   email: string
   password: string
+  login_captcha_id?: string
+  login_captcha_code?: string
   turnstile_token?: string
   tencent_captcha_ticket?: string
   tencent_captcha_randstr?: string

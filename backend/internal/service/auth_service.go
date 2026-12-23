@@ -415,10 +415,19 @@ func (s *AuthService) VerifyCaptchaForRegister(ctx context.Context, proof Captch
 }
 
 func (s *AuthService) VerifyCaptcha(ctx context.Context, proof CaptchaProof, remoteIP string) error {
+	return s.VerifyCaptchaWithFallback(ctx, proof, remoteIP, nil)
+}
+
+// VerifyCaptchaWithFallback uses a single settings snapshot. An enabled or
+// mandatory provider must never fall back on a missing token or provider error.
+func (s *AuthService) VerifyCaptchaWithFallback(ctx context.Context, proof CaptchaProof, remoteIP string, fallback func() error) error {
 	required := s.cfg != nil && s.cfg.Server.Mode == "release" && s.cfg.Turnstile.Required
 	if s.settingService == nil {
 		if required {
 			return ErrTurnstileNotConfigured
+		}
+		if fallback != nil {
+			return ErrServiceUnavailable
 		}
 		return nil
 	}
@@ -454,6 +463,9 @@ func (s *AuthService) VerifyCaptcha(ctx context.Context, proof CaptchaProof, rem
 	}
 	if required {
 		return ErrTurnstileNotConfigured
+	}
+	if fallback != nil {
+		return fallback()
 	}
 	return nil
 }

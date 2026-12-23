@@ -75,6 +75,8 @@ type SendVerifyCodeResponse struct {
 
 // LoginRequest represents the login request payload
 type LoginRequest struct {
+	LoginCaptchaID        string `json:"login_captcha_id"`
+	LoginCaptchaCode      string `json:"login_captcha_code"`
 	Email                 string `json:"email" binding:"required,email"`
 	Password              string `json:"password" binding:"required"`
 	TurnstileToken        string `json:"turnstile_token"`
@@ -236,7 +238,7 @@ func (h *AuthHandler) SendVerifyCode(c *gin.Context) {
 
 // Login handles user login
 // POST /api/v1/auth/login
-func (h *AuthHandler) Login(c *gin.Context) {
+func (h *PasswordLogin) Login(c *gin.Context) {
 	var req LoginRequest
 	if err := c.ShouldBindJSON(&req); err != nil {
 		response.BadRequest(c, "Invalid request: "+err.Error())
@@ -244,7 +246,9 @@ func (h *AuthHandler) Login(c *gin.Context) {
 	}
 
 	proof := captchaProof(req.TurnstileToken, req.TencentCaptchaTicket, req.TencentCaptchaRandstr)
-	if err := h.authService.VerifyCaptcha(c.Request.Context(), proof, ip.GetClientIP(c)); err != nil {
+	if err := h.authService.VerifyCaptchaWithFallback(c.Request.Context(), proof, ip.GetClientIP(c), func() error {
+		return h.verifyLocalCaptcha(c.Request.Context(), req.LoginCaptchaID, req.LoginCaptchaCode)
+	}); err != nil {
 		response.ErrorFrom(c, err)
 		return
 	}

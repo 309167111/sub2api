@@ -97,10 +97,16 @@
           />
         </div>
 
+        <LoginImageCaptcha
+          v-if="localCaptchaEnabled && !show2FAModal"
+          ref="localCaptchaRef"
+          :disabled="authActionDisabled"
+        />
+
         <!-- Submit Button -->
         <button
           type="submit"
-          :disabled="authActionDisabled || (turnstileEnabled && !turnstileToken)"
+          :disabled="authActionDisabled || (turnstileEnabled && !turnstileToken) || localCaptchaPending"
           class="btn btn-primary w-full"
         >
           <svg
@@ -232,6 +238,7 @@ import OidcOAuthSection from '@/components/auth/OidcOAuthSection.vue'
 import WechatOAuthSection from '@/components/auth/WechatOAuthSection.vue'
 import EmailOAuthButtons from '@/components/auth/EmailOAuthButtons.vue'
 import LoginAgreementPrompt from '@/components/auth/LoginAgreementPrompt.vue'
+import LoginImageCaptcha from '@/components/auth/LoginImageCaptcha.vue'
 import TotpLoginModal from '@/components/auth/TotpLoginModal.vue'
 import Icon from '@/components/icons/Icon.vue'
 import TurnstileWidget from '@/components/CaptchaChallenge.vue'
@@ -318,6 +325,10 @@ const captchaEnabled = computed(
   () =>
     (turnstileEnabled.value && Boolean(turnstileSiteKey.value)) || actionCaptchaEnabled.value
 )
+
+const localCaptchaRef = ref<InstanceType<typeof LoginImageCaptcha> | null>(null)
+const localCaptchaEnabled = computed(() => publicSettingsLoaded.value && !captchaEnabled.value)
+const localCaptchaPending = computed(() => localCaptchaEnabled.value && !localCaptchaRef.value?.proof)
 
 // 2FA state
 const show2FAModal = ref<boolean>(false)
@@ -561,6 +572,7 @@ function validateForm(): boolean {
 // ==================== Form Handlers ====================
 
 async function handleLogin(): Promise<void> {
+  if (isLoading.value || !publicSettingsLoaded.value || localCaptchaPending.value) return
   // Clear previous error
   errorMessage.value = ''
 
@@ -578,6 +590,7 @@ async function handleLogin(): Promise<void> {
   try {
     // Call auth store login（阿里云 captchaVerifyParam 复用 turnstile_token 字段）
     const response = await authStore.login({
+      ...localCaptchaRef.value?.proof,
       email: formData.email,
       password: formData.password,
       turnstile_token:
@@ -606,6 +619,7 @@ async function handleLogin(): Promise<void> {
     const redirectTo = (router.currentRoute.value.query.redirect as string) || '/dashboard'
     await router.push(redirectTo)
   } catch (error: unknown) {
+    void localCaptchaRef.value?.refresh()
     errorMessage.value = extractI18nErrorMessage(error, t, 'auth.errors', t('auth.loginFailed'))
 
     // Also show error toast

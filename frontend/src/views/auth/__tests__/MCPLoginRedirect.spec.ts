@@ -21,7 +21,10 @@ vi.mock('@/stores', () => ({
   useAuthStore: () => ({ login, loginWithPasskey: vi.fn(), login2FA: vi.fn(), setToken: vi.fn() }),
   useAppStore: () => ({ showError: vi.fn(), showSuccess: vi.fn(), showWarning: vi.fn(), cachedPublicSettings: {}, publicSettingsLoaded: true })
 }))
-vi.mock('@/api/client', () => ({ apiClient: { post: vi.fn() } }))
+vi.mock('@/api/client', () => ({ apiClient: {
+  post: vi.fn(),
+  get: vi.fn().mockResolvedValue({ data: { required: true, id: 'local', image: 'captcha', expires_in: 120 } })
+} }))
 vi.mock('@/api/auth', async () => {
   const actual = await vi.importActual<typeof import('@/api/auth')>('@/api/auth')
   return {
@@ -68,6 +71,7 @@ describe('MCP authorization through existing sign-in flows', () => {
     await flushPromises()
     await wrapper.get('#email').setValue('user@example.com')
     await wrapper.get('#password').setValue('local-test-password')
+    await wrapper.get('#login-image-code').setValue('ABCDE')
     await wrapper.get('form').trigger('submit')
     await flushPromises()
     expect(login).toHaveBeenCalledTimes(1)
