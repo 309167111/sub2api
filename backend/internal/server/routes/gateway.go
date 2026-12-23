@@ -259,6 +259,8 @@ func RegisterGatewayRoutes(
 		// OpenAI Chat Completions API: auto-route based on group platform
 		gateway.POST("/chat/completions", chatCompletions)
 		gateway.POST("/svg-video/chat/completions", handler.PrepareSVGVideoGeneration, chatCompletions)
+		gateway.POST("/svg-video/chat/completions/async", handler.PrepareSVGVideoGeneration, h.AsyncSVGVideo.Submit(chatCompletions))
+		gateway.GET("/svg-video/tasks/:task_id", h.AsyncSVGVideo.Get)
 		gateway.POST("/embeddings", func(c *gin.Context) {
 			if !isOpenAIOnlyEndpointGatewayPlatform(c) {
 				service.MarkOpsClientBusinessLimited(c, service.OpsClientBusinessLimitedReasonLocalFeatureGate)

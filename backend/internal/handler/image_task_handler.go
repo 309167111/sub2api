@@ -101,7 +101,7 @@ func (h *AsyncImageHandler) Submit(c *gin.Context) {
 		return
 	}
 
-	taskCtx, recorder, cancel, err := newAsyncImageContext(c, body, h.tasks.ExecutionTimeout())
+	taskCtx, recorder, cancel, err := newAsyncGatewayContext(c, body, h.tasks.ExecutionTimeout())
 	if err != nil {
 		if !middleware2.RejectRequestBodyMemoryOverload(c, err) {
 			imageTaskError(c, service.ErrImageTaskUnavailable)
@@ -265,7 +265,7 @@ func (h *AsyncImageHandler) failTask(taskID string, statusCode int, taskErr json
 	}
 }
 
-func newAsyncImageContext(c *gin.Context, body []byte, timeoutDuration time.Duration) (*gin.Context, *httptest.ResponseRecorder, context.CancelFunc, error) {
+func newAsyncGatewayContext(c *gin.Context, body []byte, timeoutDuration time.Duration) (*gin.Context, *httptest.ResponseRecorder, context.CancelFunc, error) {
 	// The task keeps body after Submit returns and the ingress reservation is
 	// released, so it holds the body, and whatever it buffers, on its own one.
 	retained, releaseBody, err := pkghttputil.DetachRequestBodyMemory(c.Request.Context(), int64(len(body)))

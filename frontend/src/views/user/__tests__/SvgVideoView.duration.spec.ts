@@ -13,7 +13,7 @@ vi.mock('@/components/svgVideo/SvgFilm', () => ({ SvgFilm: vi.fn(), videoConfig:
 vi.mock('@/api/keys', () => ({ keysAPI: { list: async () => ({
   pages: 1, items: [{ id: 1, key: 'test-key', status: 'active' }]
 }) } }))
-vi.mock('@/api/svgVideo', () => ({ listVideoModels: async () => ['chat'], generateFilm: vi.fn() }))
+vi.mock('@/api/svgVideo', () => ({ listVideoModels: async () => ['chat'], generateFilm: vi.fn(), InvalidFilmError: class extends Error {} }))
 
 it('validates typed durations, applies presets and previews the submitted duration', async () => {
   vi.mocked(generateFilm).mockResolvedValue(demoFilm)
@@ -40,6 +40,25 @@ it('validates typed durations, applies presets and previews the submitted durati
       expect(generateFilm).toHaveBeenLastCalledWith('test-key', 'chat', 'Animate the sky', value, expect.anything(), undefined)
       expect(filmPlayer).toHaveBeenLastCalledWith(demoFilm, value)
     }
+  } finally {
+    view.unmount()
+  }
+})
+
+it('covers the preview until generation settles and restores it on a failed task', async () => {
+  let fail!: (error: Error) => void
+  vi.mocked(generateFilm).mockReturnValueOnce(new Promise((_, reject) => { fail = reject }))
+  const view = mount(SvgVideoView, { global: { stubs: { RouterLink: true } } })
+  try {
+    await flushPromises()
+    await view.get('textarea').setValue('Animate')
+    await view.get('form').trigger('submit')
+    expect(view.get('section [role="status"]').text()).toBe('svgVideo.generating')
+    expect(view.get('section [aria-busy="true"]').exists()).toBe(true)
+    fail(new Error('Model unavailable'))
+    await flushPromises()
+    expect(view.find('section [role="status"]').exists()).toBe(false)
+    expect(view.get('[role="alert"]').text()).toBe('Model unavailable')
   } finally {
     view.unmount()
   }

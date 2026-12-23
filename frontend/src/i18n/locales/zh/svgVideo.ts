@@ -10,6 +10,8 @@ export default {
   prompt: '视频描述', placeholder: '例如，一架纸飞机越过青绿色的山谷，向落日飞去。',
   duration: '时长', seconds: '{n} 秒', model: '文本模型', run: '生成视频', generating: '正在生成动画…',
   durationHint: '可输入 1 至 {max} 之间的整数，单位为秒。',
+  gatewayTimeout: '网关等待上游响应超时。重试前请先查看本次请求的用量记录。',
+  requestId: '请求 ID：{id}',
   demo: '示例预览', result: '视频预览', export: '导出 MP4', exporting: '正在导出 {percent}%', download: '下载 MP4',
   noKeys: '需要一个可调用聊天模型的有效 API Key。', manageKeys: '管理 API Key',
   noModels: '当前密钥没有可用的文本模型。', invalid: '模型返回的动画数据格式有误，请重新生成或切换模型。',
@@ -17,5 +19,5 @@ export default {
   audio: '视频配音（可选）', chooseAudio: '选择音频文件', audioHint: '单条音轨，从片头播放至视频结束或音频播完。',
   invalidAudio: '无法读取此音频，请选择可播放的音频文件。', chooseImage: '选择参考图片',
   replace: '更换', removeFile: '移除 {name}', group: 'API 分组', allGroups: '全部分组', ungrouped: '未分组',
-  exportFailed: '视频导出失败，请重试。', billing: '生成请求按所选 API 密钥的计费规则结算。添加音频、预览和导出均在本机完成。'
+  exportFailed: '视频导出失败，请重试。', billing: '推荐gpt6.2以上，生成请求按所选 API 密钥的计费规则结算。添加音频、预览和导出均在本机完成。'
 }

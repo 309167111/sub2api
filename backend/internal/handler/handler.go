@@ -68,6 +68,7 @@ type Handlers struct {
 	AvailableChannel *AvailableChannelHandler
 	ModelPlaza       *ModelPlazaHandler
 	AsyncImage       *AsyncImageHandler
+	AsyncSVGVideo    *AsyncSVGVideoHandler
 	BatchImage       *BatchImageHandler
 }
 

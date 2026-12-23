@@ -1,7 +1,7 @@
 import { buildGatewayUrl } from './url'
 
 export class GatewayError extends Error {
-  constructor(readonly status: number, message: string) {
+  constructor(readonly status: number, message: string, readonly path: string, readonly requestId: string | null) {
     super(message)
   }
 }
@@ -20,7 +20,10 @@ export async function gatewayRequest<T>(path: string, key: string, signal: Abort
   })
   const payload = await response.json().catch(() => null)
   if (!response.ok || !payload || (payload.error && !payload.status)) {
-    throw new GatewayError(response.status, payload?.error?.message || payload?.message || '')
+    const detail = [payload?.error?.message, payload?.message, payload?.error].find(
+      value => typeof value === 'string' && value.trim()
+    )
+    throw new GatewayError(response.status, detail || '', path, response.headers.get('x-request-id'))
   }
   return payload
 }

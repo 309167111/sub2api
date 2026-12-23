@@ -99,11 +99,17 @@
 
         <section class="card min-w-0 space-y-4 p-5">
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <h2 class="font-semibold">{{ t(isDemo ? 'svgVideo.demo' : 'svgVideo.result') }}</h2>
-            <span class="text-xs text-gray-500 dark:text-gray-400">960 × 540 · 24 fps · {{ t('svgVideo.seconds', { n: filmSeconds }) }}</span>
+            <h2 class="font-semibold">{{ t(!generating && isDemo ? 'svgVideo.demo' : 'svgVideo.result') }}</h2>
+            <span class="text-xs text-gray-500 dark:text-gray-400">960 × 540 · 24 fps · {{ t('svgVideo.seconds', { n: generating ? seconds : filmSeconds }) }}</span>
           </div>
-          <div ref="playerHost" class="aspect-video overflow-hidden rounded-xl bg-gray-900" />
-          <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="relative aspect-video overflow-hidden rounded-xl bg-gray-900">
+            <div ref="playerHost" class="h-full w-full" :aria-busy="generating" />
+            <div v-if="generating" role="status" class="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-gray-900 text-sm text-white">
+              <span aria-hidden="true" class="h-7 w-7 rounded-full border-2 border-white/30 border-t-white motion-safe:animate-spin" />
+              {{ t('svgVideo.generating') }}
+            </div>
+          </div>
+          <div v-show="!generating" class="flex flex-wrap items-center justify-between gap-3">
             <p v-if="caption" class="min-w-0 flex-1 break-words text-sm text-gray-600 dark:text-gray-300">{{ caption }}</p>
             <a v-if="downloadUrl" class="btn btn-secondary" :href="downloadUrl" download="svg-video.mp4">{{ t('svgVideo.download') }}</a>
             <button v-else class="btn btn-secondary" type="button" :disabled="busy || checkingAudio" @click="exportVideo">
@@ -124,6 +130,7 @@ import { createRoot, type Root } from 'react-dom/client'
 import AppLayout from '@/components/layout/AppLayout.vue'
 import MediaUpload from '@/components/svgVideo/MediaUpload.vue'
 import { keysAPI } from '@/api/keys'
+import { GatewayError } from '@/api/playgroundGateway'
 import { listVideoModels, generateFilm, InvalidFilmError, type VideoReference } from '@/api/svgVideo'
 import { SvgFilm, videoConfig, type ReferenceImage } from '@/components/svgVideo/SvgFilm'
 import { filmPlayer } from '@/components/svgVideo/player'
@@ -262,6 +269,13 @@ function selectAudio(file: File) {
 }
 
 function message(error: unknown, fallback: string) {
+  if (error instanceof GatewayError) {
+    const details = [`HTTP ${error.status} · ${error.path}`]
+    if (error.status === 504) details.push(t('svgVideo.gatewayTimeout'))
+    if (error.message) details.push(error.message)
+    if (error.requestId) details.push(t('svgVideo.requestId', { id: error.requestId }))
+    return details.join(' · ')
+  }
   return error && typeof error === 'object' && 'message' in error && typeof error.message === 'string' && error.message
     ? error.message : fallback
 }
@@ -377,7 +391,9 @@ async function exportVideo() {
 watch([playbackFilm, filmSeconds], () => {
   clearDownload()
   exportError.value = ''
-  root?.render(filmPlayer(playbackFilm.value, filmSeconds.value))
+})
+watch([playbackFilm, filmSeconds, generating], () => {
+  root?.render(generating.value ? null : filmPlayer(playbackFilm.value, filmSeconds.value))
 })
 
 onMounted(() => {

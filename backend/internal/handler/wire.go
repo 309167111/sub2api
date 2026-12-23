@@ -202,6 +202,7 @@ func ProvideHandlers(
 	availableChannelHandler *AvailableChannelHandler,
 	modelPlazaHandler *ModelPlazaHandler,
 	asyncImageHandler *AsyncImageHandler,
+	asyncSVGVideoHandler *AsyncSVGVideoHandler,
 	batchImageHandler *BatchImageHandler,
 	_ *service.IdempotencyCoordinator,
 	_ *service.IdempotencyCleanupService,
@@ -229,6 +230,7 @@ func ProvideHandlers(
 		AvailableChannel: availableChannelHandler,
 		ModelPlaza:       modelPlazaHandler,
 		AsyncImage:       asyncImageHandler,
+		AsyncSVGVideo:    asyncSVGVideoHandler,
 		BatchImage:       batchImageHandler,
 	}
 }
@@ -256,6 +258,7 @@ var ProviderSet = wire.NewSet(
 	NewAvailableChannelHandler,
 	NewModelPlazaHandler,
 	NewAsyncImageHandler,
+	NewAsyncSVGVideoHandler,
 	ProvideBatchImageHandler,
 
 	// Admin handlers

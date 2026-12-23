@@ -1,4 +1,4 @@
-import { gatewayRequest } from './playgroundGateway'
+import { GatewayError, gatewayRequest } from './playgroundGateway'
 import type { Film, Keyframe, Layer, ReferenceImage } from '@/components/svgVideo/SvgFilm'
 
 export type VideoReference = { use: 'guide' | 'embed'; image: ReferenceImage }
@@ -55,15 +55,56 @@ export async function listVideoModels(key: string, signal: AbortSignal) {
   return [...new Set(data.map(item => item.id).filter(id => id && !/(?:image|embedding|whisper|tts|moderation|realtime|transcribe|sora)/i.test(id)))]
 }
 
+type FilmTask = {
+  status: 'processing' | 'completed' | 'failed'
+  content?: string
+  http_status?: number
+  error?: { message?: string }
+}
+
+function waitForPoll(signal: AbortSignal) {
+  return new Promise<void>((resolve, reject) => {
+    signal.throwIfAborted()
+    const timer = setTimeout(() => {
+      signal.removeEventListener('abort', abort)
+      resolve()
+    }, 3000)
+    function abort() {
+      clearTimeout(timer)
+      reject(signal.reason)
+    }
+    signal.addEventListener('abort', abort, { once: true })
+  })
+}
+
 export async function generateFilm(key: string, model: string, prompt: string, seconds: number, signal: AbortSignal, reference?: VideoReference) {
-  const completion = await gatewayRequest<{ choices?: { message?: { content?: string } }[] }>(
-    '/v1/svg-video/chat/completions', key, signal, {
+  const task = await gatewayRequest<{ id: string }>(
+    '/v1/svg-video/chat/completions/async', key, signal, {
       model, prompt, seconds,
       reference: reference && {
         use: reference.use, data_url: reference.image.dataUrl,
         width: reference.image.width, height: reference.image.height
       }
     })
-  return parseFilm(completion.choices?.[0]?.message?.content, reference?.use === 'embed' ? reference.image : undefined)
+  if (!task.id) throw new InvalidFilmError()
+  const path = '/v1/svg-video/tasks/' + encodeURIComponent(task.id)
+  let pollFailures = 0
+  for (;;) {
+    let state: FilmTask
+    try {
+      state = await gatewayRequest<FilmTask>(path, key, signal)
+      pollFailures = 0
+    } catch (error) {
+      // A failed status lookup is safe to retry. Never resubmit the billable generation.
+      const transient = error instanceof TypeError || (error instanceof GatewayError && error.status >= 500)
+      if (signal.aborted || !transient || ++pollFailures > 3) throw error
+      await waitForPoll(signal)
+      continue
+    }
+    if (state.status === 'completed') return parseFilm(state.content, reference?.use === 'embed' ? reference.image : undefined)
+    if (state.status === 'failed') throw new GatewayError(state.http_status || 502, state.error?.message || '', path, null)
+    if (state.status !== 'processing') throw new InvalidFilmError()
+    await waitForPoll(signal)
+  }
 }
 
